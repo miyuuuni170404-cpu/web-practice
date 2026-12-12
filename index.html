@@ -2,23 +2,123 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <title>はじめてのWebアプリ</title>
+  <title>バグ・是正管理メモ</title>
+  <style>
+    /* 画面を見やすくするデザイン（CSS） */
+    body {
+      font-family: sans-serif;
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 0 20px;
+      background-color: #f4f7f6;
+      color: #333;
+    }
+    h1 {
+      font-size: 22px;
+      border-bottom: 2px solid #007bff;
+      padding-bottom: 8px;
+    }
+    .input-area {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 10px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    button.add-btn {
+      padding: 10px 20px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button.add-btn:hover {
+      background-color: #0056b3;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+    li {
+      background: white;
+      padding: 12px;
+      margin-bottom: 8px;
+      border-radius: 4px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    button.delete-btn {
+      background-color: #dc3545;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+  </style>
 </head>
 <body>
   <h1>バグ・是正管理メモ</h1>
-  <input type="text" id="bugInput" placeholder="バグの内容を入力...">
-  <button onclick="addBug()">追加</button>
+  <div class="input-area">
+    <input type="text" id="bugInput" placeholder="バグの内容や是正事項を入力...">
+    <button class="add-btn" onclick="addBug()">追加</button>
+  </div>
   <ul id="bugList"></ul>
 
   <script>
+    // ブラウザに保存されているデータを読み込む（なければ空のリスト）
+    let bugs = JSON.parse(localStorage.getItem('bugs')) || [];
+
+    // 画面にリストを表示する処理
+    function renderBugs() {
+      const list = document.getElementById('bugList');
+      list.innerHTML = ''; // 一旦画面をリセット
+
+      bugs.forEach((bug, index) => {
+        const li = document.createElement('li');
+        li.textContent = bug;
+
+        // 削除ボタンを作る
+        const deleteBtn = document.createElement('button');
+        deleteBtn.textContent = '削除';
+        deleteBtn.className = 'delete-btn';
+        deleteBtn.onclick = () => deleteBug(index);
+
+        li.appendChild(deleteBtn);
+        list.appendChild(li);
+      });
+    }
+
+    // メモを追加して保存する処理
     function addBug() {
       const input = document.getElementById('bugInput');
-      if (input.value === '') return;
-      const li = document.createElement('li');
-      li.textContent = input.value;
-      document.getElementById('bugList').appendChild(li);
+      if (input.value.trim() === '') return;
+
+      bugs.push(input.value);
+      localStorage.setItem('bugs', JSON.stringify(bugs)); // ブラウザに保存
       input.value = '';
+      renderBugs();
     }
+
+    // メモを削除して保存する処理
+    function deleteBug(index) {
+      bugs.splice(index, 1);
+      localStorage.setItem('bugs', JSON.stringify(bugs)); // ブラウザに保存
+      renderBugs();
+    }
+
+    // 最初にページを開いたときに一覧を表示する
+    renderBugs();
   </script>
 </body>
 </html>
