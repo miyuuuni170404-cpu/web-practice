@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>はじめてのWebアプリ</title>
+</head>
+<body>
+  <h1>バグ・是正管理メモ</h1>
+  <input type="text" id="bugInput" placeholder="バグの内容を入力...">
+  <button onclick="addBug()">追加</button>
+  <ul id="bugList"></ul>
+
+  <script>
+    function addBug() {
+      const input = document.getElementById('bugInput');
+      if (input.value === '') return;
+      const li = document.createElement('li');
+      li.textContent = input.value;
+      document.getElementById('bugList').appendChild(li);
+      input.value = '';
+    }
+  </script>
+</body>
+</html>
